@@ -1219,11 +1219,12 @@
 
       const tr = val("ef_tr");
       let heQtdTot = 0, heMedTot = 0, heProvTot = 0;
-      EVENTOS_HE.forEach((_, i) => {
+      EVENTOS_HE.forEach((nome, i) => {
         const q = val(`ef_he_qtd_${i}`);
         const ch = val(`ef_he_ch_${i}`);
         const med = mediaSexagesimal(q);
-        const prov = ch > 0 ? Number(((tr / ch) * 2 * Number(med.toFixed(2))).toFixed(2)) : 0;
+        const fator = nome.includes("50%") ? 1.5 : 2;
+        const prov = ch > 0 ? Number(((tr / ch) * fator * Number(med.toFixed(2))).toFixed(2)) : 0;
         heQtdTot += q;
         heMedTot += med;
         heProvTot += prov;
