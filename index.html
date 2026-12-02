@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cálculo de Adiantamento 13º Salário — Regra 2026</title>
+  <style>
+    :root {
+      --verde: #0A8E3D;
+      --verde-escuro: #076b2e;
+      --verde-suave: #eaf7ef;
+      --azul-calc: #eff6ff;
+      --azul-texto: #1e3a8a;
+      --borda: #d1d5db;
+      --fundo: #f3f4f6;
+      --texto: #1f2937;
+      --subtexto: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+      margin: 0;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: #ffffff;
+      border-left: 6px solid var(--verde);
+      border-radius: 8px;
+      padding: 18px 22px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #111827;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--subtexto);
+    }
+
+    .acoes {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .btn-secundario {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .btn-secundario:hover { background: #d1d5db; }
+
+    .btn-primario {
+      background: var(--verde);
+      color: #ffffff;
+    }
+    .btn-primario:hover { background: var(--verde-escuro); }
+
+    /* Abas */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid var(--borda);
+      padding: 10px 18px;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.92rem;
+    }
+
+    .tab-btn.active {
+      background: var(--verde);
+      color: #ffffff;
+      border-color: var(--verde);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--verde-escuro);
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--borda);
+      padding: 7px 9px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--verde);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    td.num, th.num {
+      text-align: right;
+    }
+
+    td.center, th.center {
+      text-align: center;
+    }
+
+    input[type="number"], input[type="text"], input[type="date"], select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #9ca3af;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    input[type="number"] {
+      text-align: right;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--verde);
+      border-color: var(--verde);
+    }
+
+    .calc {
+      background: var(--azul-calc);
+      color: var(--azul-texto);
+      font-weight: 600;
+    }
+
+    .total-row td {
+      background: var(--verde-suave);
+      font-weight: 700;
+      color: #064e3b;
+    }
+
+    .liquido-box {
+      background: var(--verde);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .liquido-box span {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .liquido-box strong {
+      font-size: 1.45rem;
+    }
+
+    .form-inline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .nota {
+      font-size: 0.8rem;
+      color: var(--subtexto);
+      margin-top: 8px;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .tabs, .acoes { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Folha — Cálculo de Adiantamento 13º Salário (Regra 2026)</h1>
+        <p>Simulador de proventos, médias, SERRAPREV / INSS e IRRF com redutor adicional 2026</p>
+      </div>
+      <div class="acoes">
+        <button class="btn-secundario" onclick="limparTudo()">Limpar Campos</button>
+        <button class="btn-primario" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="abrirAba('efetivos', this)">1. Efetivos (SERRAPREV)</button>
+      <button class="tab-btn" onclick="abrirAba('comissionados', this)">2. Comissionados e Contratados (INSS)</button>
+      <button class="tab-btn" onclick="abrirAba('tabelas', this)">3. Tabelas de Referência 2026</button>
+    </div>
+
+    <!-- =====================================================================
+         ABA 1: EFETIVOS
+    ====================================================================== -->
+    <div id="efetivos" class="tab-content active">
+      <div class="grid-2">
+        <!-- COLUNA ESQUERDA: PROVENTOS E MÉDIAS -->
+        <div>
+          <div class="card">
+            <h2>Proventos Principais (Base / 12 × Avos)</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th class="num" style="width: 135px;">Base (R$)</th>
+                  <th class="center" style="width: 85px;">Avos</th>
+                  <th class="num" style="width: 135px;">Provento (R$)</th>
+                </tr>
+              </thead>
+              <tbody id="ef_proventos_body"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total Proventos</td>
+                  <td class="num" id="ef_total_base">R$ 0,00</td>
+                  <td class="center">—</td>
+                  <td class="num" id="ef_total_proventos">R$ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- BLOCO DE MÉDIAS (TR) -->
+          <div class="card">
+            <h2>Cálculo de Médias e Verbas Variáveis (Apoio)</h2>
+            <div class="form-inline">
+              <div class="field">
+                <label for="ef_tr">Total Remuneração — TR (R$)</label>
+                <input type="number" id="ef_tr" value="0" step="0.01" oninput="calcEfetivos()" />
+              </div>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento (Horas Extras)</th>
+                  <th class="num" style="width: 105px;">Qtd. Horas</th>
+                  <th class="num" style="width: 95px;">Média/12</th>
+                  <th class="num" style="width: 95px;">Carga Hor.</th>
+                  <th class="num" style="width: 120px;">Provento</th>
+                </tr>
+              </thead>
+              <tbody id="ef_he_body"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total Horas Extras</td>
+                  <td class="num" id="ef_he_qtd_tot">0,00</td>
+                  <td class="num" id="ef_he_med_tot">0,00</td>
+                  <td class="center">—</td>
+                  <td class="num" id="ef_he_prov_tot">R$ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <br />
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento (Adicional Noturno)</th>
+                  <th class="num" style="width: 105px;">Qtd. Horas</th>
+                  <th class="num" style="width: 95px;">Média/12</th>
+                  <th class="num" style="width: 95px;">Carga Hor.</th>
+                  <th class="num" style="width: 120px;">Provento</th>
+                </tr>
+              </thead>
+              <tbody id="ef_noturno_body"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total Adicional Noturno</td>
+                  <td class="num" id="ef_not_qtd_tot">0,00</td>
+                  <td class="num" id="ef_not_med_tot">0,00</td>
+                  <td class="center">—</td>
+                  <td class="num" id="ef_not_prov_tot">R$ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <br />
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora-Aula Excedente</th>
+                  <th class="num" style="width: 105px;">Qtd. Horas</th>
+                  <th class="num" style="width: 95px;">Média/12</th>
+                  <th class="num" style="width: 95px;">Carga Hor.</th>
+                  <th class="num" style="width: 120px;">Provento</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>HORA-AULA EXCEDENTE</td>
+                  <td><input type="number" id="ef_ha_qtd" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                  <td class="num calc" id="ef_ha_med">0,00</td>
+                  <td><input type="number" id="ef_ha_ch" value="0" step="1" oninput="calcEfetivos()" /></td>
+                  <td class="num calc" id="ef_ha_prov">R$ 0,00</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <br />
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Substituição / Multisseriadas / Auxílio Doença</th>
+                  <th class="num" style="width: 130px;">Total / Base (R$)</th>
+                  <th class="num" style="width: 100px;">Meses / Média</th>
+                  <th class="num" style="width: 130px;">Provento (R$)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SUBSTITUIÇÃO</td>
+                  <td><input type="number" id="ef_sub_tot" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                  <td><input type="number" id="ef_sub_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
+                  <td class="num calc" id="ef_sub_prov">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>MULTISSERIADAS</td>
+                  <td><input type="number" id="ef_mul_tot" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                  <td><input type="number" id="ef_mul_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
+                  <td class="num calc" id="ef_mul_prov">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>AUXÍLIO DOENÇA</td>
+                  <td><input type="number" id="ef_aux_tot" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                  <td><input type="number" id="ef_aux_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
+                  <td class="num calc" id="ef_aux_prov">R$ 0,00</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="nota">* As tabelas de apoio calculam as médias proporcionais conforme as fórmulas da planilha para conferência e lançamento nos proventos.</p>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: PARÂMETROS, DESCONTOS E RESUMO -->
+        <div>
+          <div class="card">
+            <h2>Parâmetros Previdenciários e Dependentes</h2>
+            <div class="form-inline">
+              <div class="field">
+                <label for="ef_optante">Base SERRAPREV (14%)</label>
+                <select id="ef_optante" onchange="calcEfetivos()">
+                  <option value="BASE NÃO OPTANTE">BASE NÃO OPTANTE (Venc + ATS + Estab + Grat)</option>
+                  <option value="BASE OPTANTE">BASE OPTANTE (Total Proventos)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ef_dep">Dependentes IRRF</label>
+                <input type="number" id="ef_dep" value="0" min="0" step="1" oninput="calcEfetivos()" />
+              </div>
+            </div>
+            <table>
+              <tbody>
+                <tr>
+                  <td>Dedução por Dependentes (R$ 189,59 × Dep.)</td>
+                  <td class="num calc" id="ef_calc_dep">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Dedução Simplificada (Regra 2026)</td>
+                  <td class="num calc">R$ 607,20</td>
+                </tr>
+                <tr>
+                  <td>Dedução Legal (SERRAPREV + Dependentes)</td>
+                  <td class="num calc" id="ef_ded_legal">R$ 0,00</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Dedução Aplicada no IRRF (Maior valor)</td>
+                  <td class="num" id="ef_ded_aplicada">R$ 607,20</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Isento — Abono de Permanência</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th class="num">Base (R$)</th>
+                  <th class="center" style="width: 85px;">Avos</th>
+                  <th class="num">Total Isento</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ABONO DE PERMANÊNCIA</td>
+                  <td><input type="number" id="ef_abono_base" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                  <td><input type="number" id="ef_abono_avos" value="0" min="0" max="12" step="1" oninput="calcEfetivos()" /></td>
+                  <td class="num calc" id="ef_abono_total">R$ 0,00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Descontos Avulsos / Adiantamentos</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Descrição do Desconto</th>
+                  <th class="num" style="width: 150px;">Valor (R$)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>FALTAS INJUSTIFICADAS</td>
+                  <td><input type="number" id="ef_desc_faltas" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                </tr>
+                <tr>
+                  <td>PENSÃO ALIMENTÍCIA</td>
+                  <td><input type="number" id="ef_desc_pensao" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                </tr>
+                <tr>
+                  <td>DESCONTO (1)</td>
+                  <td><input type="number" id="ef_desc_outro1" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                </tr>
+                <tr>
+                  <td>13° ADIANTADO</td>
+                  <td><input type="number" id="ef_desc_13adiant" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                </tr>
+                <tr>
+                  <td>DESCONTO (2)</td>
+                  <td><input type="number" id="ef_desc_outro2" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total Descontos Avulsos</td>
+                  <td class="num" id="ef_total_desc_avulsos">R$ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Resumo Tributário e Fechamento (Efetivos)</h2>
+            <table>
+              <tbody>
+                <tr>
+                  <td>Base de Cálculo do IRRF</td>
+                  <td class="num calc" id="ef_base_irrf">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Alíquota IRRF / Parcela a Deduzir</td>
+                  <td class="num calc" id="ef_aliq_ded_irrf">0,00% | R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Desconto Adicional IRRF (Regra 2026)</td>
+                  <td class="num calc" id="ef_desc_adic_irrf">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td><strong>IRRF Salário</strong></td>
+                  <td class="num calc" id="ef_irrf_final">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td><strong>SERRAPREV (14,00%)</strong></td>
+                  <td class="num calc" id="ef_serraprev">R$ 0,00</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Total Encargos (IRRF + SERRAPREV)</td>
+                  <td class="num" id="ef_total_encargos">R$ 0,00</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="liquido-box">
+              <span>TOTAL LÍQUIDO A RECEBER</span>
+              <strong id="ef_total_liquido">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         ABA 2: COMISSIONADOS E CONTRATADOS
+    ====================================================================== -->
+    <div id="comissionados" class="tab-content">
+      <div class="card">
+        <h2>Identificação do Servidor (Opcional — Apenas para Impressão)</h2>
+        <div class="form-inline">
+          <div class="field">
+            <label>Matrícula / ID</label>
+            <input type="text" id="cc_id" placeholder="Ex.: 114023" />
+          </div>
+          <div class="field">
+            <label>Nome do Servidor</label>
+            <input type="text" id="cc_nome" placeholder="Nome completo" />
+          </div>
+          <div class="field">
+            <label>Secretaria</label>
+            <input type="text" id="cc_sec" placeholder="Secretaria" />
+          </div>
+          <div class="field">
+            <label>Cargo</label>
+            <input type="text" id="cc_cargo" placeholder="Cargo" />
+          </div>
+          <div class="field">
+            <label>Admissão</label>
+            <input type="date" id="cc_adm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- ESQUERDA: PROVENTOS E ISENTOS -->
+        <div>
+          <div class="card">
+            <h2>Proventos (Base / 12 × Avos)</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th class="num" style="width: 135px;">Base (R$)</th>
+                  <th class="center" style="width: 85px;">Avos</th>
+                  <th class="num" style="width: 135px;">Valor (R$)</th>
+                </tr>
+              </thead>
+              <tbody id="cc_proventos_body"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total Proventos</td>
+                  <td class="num" id="cc_total_base">R$ 0,00</td>
+                  <td class="center">—</td>
+                  <td class="num" id="cc_total_proventos">R$ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Verba Isenta</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th class="num">Base (R$)</th>
+                  <th class="center" style="width: 85px;">Avos</th>
+                  <th class="num">Total Isento</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ISENTO</td>
+                  <td><input type="number" id="cc_isento_base" value="0" step="0.01" oninput="calcComissionados()" /></td>
+                  <td><input type="number" id="cc_isento_avos" value="0" min="0" max="12" step="1" oninput="calcComissionados()" /></td>
+                  <td class="num calc" id="cc_isento_total">R$ 0,00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Descontos Avulsos / Adiantamentos</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Descrição do Desconto</th>
+                  <th class="num" style="width: 150px;">Valor (R$)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>FALTAS INJUSTIFICADAS</td>
+                  <td><input type="number" id="cc_desc_faltas" value="0" step="0.01" oninput="calcComissionados()" /></td>
+                </tr>
+                <tr>
+                  <td>PENSÃO ALIMENTÍCIA</td>
+                  <td><input type="number" id="cc_desc_pensao" value="0" step="0.01" oninput="calcComissionados()" /></td>
+                </tr>
+                <tr>
+                  <td>DESCONTO (1)</td>
+                  <td><input type="number" id="cc_desc_outro1" value="0" step="0.01" oninput="calcComissionados()" /></td>
+                </tr>
+                <tr>
+                  <td>13° ADIANTADO</td>
+                  <td><input type="number" id="cc_desc_13adiant" value="0" step="0.01" oninput="calcComissionados()" /></td>
+                </tr>
+                <tr>
+                  <td>DESCONTO (2)</td>
+                  <td><input type="number" id="cc_desc_outro2" value="0" step="0.01" oninput="calcComissionados()" /></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total Descontos Avulsos</td>
+                  <td class="num" id="cc_total_desc_avulsos">R$ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- DIREITA: DEPENDENTES, INSS 2026 E IRRF 2026 -->
+        <div>
+          <div class="card">
+            <h2>Dependentes e Deduções</h2>
+            <div class="form-inline">
+              <div class="field">
+                <label for="cc_dep">Número de Dependentes</label>
+                <input type="number" id="cc_dep" value="0" min="0" step="1" oninput="calcComissionados()" />
+              </div>
+            </div>
+            <table>
+              <tbody>
+                <tr>
+                  <td>Cálculo Dependentes IRRF (R$ 189,59 × Dep.)</td>
+                  <td class="num calc" id="cc_calc_dep">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Referência Salário Família (R$ 56,47 × Dep.)</td>
+                  <td class="num calc" id="cc_sal_fam">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Dedução Simplificada (Regra 2026)</td>
+                  <td class="num calc">R$ 607,20</td>
+                </tr>
+                <tr>
+                  <td>Dedução Legal (INSS + Dependentes)</td>
+                  <td class="num calc" id="cc_ded_legal">R$ 0,00</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Dedução IRRF Aplicada (Maior valor)</td>
+                  <td class="num" id="cc_ded_aplicada">R$ 607,20</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Resumo Tributário e Fechamento (INSS + IRRF 2026)</h2>
+            <table>
+              <tbody>
+                <tr>
+                  <td>Faixa / Alíquota INSS 2026</td>
+                  <td class="num calc" id="cc_aliq_inss">0,00%</td>
+                </tr>
+                <tr>
+                  <td><strong>INSS Descontado</strong></td>
+                  <td class="num calc" id="cc_inss">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Base de Cálculo do IRRF</td>
+                  <td class="num calc" id="cc_base_irrf">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Alíquota IRRF / Parcela a Deduzir</td>
+                  <td class="num calc" id="cc_aliq_ded_irrf">0,00% | R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td>Desconto Adicional IRRF (Regra 2026)</td>
+                  <td class="num calc" id="cc_desc_adic_irrf">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td><strong>IRRF Salário</strong></td>
+                  <td class="num calc" id="cc_irrf_final">R$ 0,00</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Total Encargos (IRRF + INSS)</td>
+                  <td class="num" id="cc_total_encargos">R$ 0,00</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="liquido-box">
+              <span>TOTAL LÍQUIDO A RECEBER</span>
+              <strong id="cc_total_liquido">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         ABA 3: TABELAS DE REFERÊNCIA 2026
+    ====================================================================== -->
+    <div id="tabelas" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Tabela Progressiva IRRF — 2026</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Base de Cálculo Mensal (R$)</th>
+                <th class="num">Alíquota</th>
+                <th class="num">Dedução (R$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Até R$ 2.428,80</td><td class="num">0,0%</td><td class="num">R$ 0,00</td></tr>
+              <tr><td>De R$ 2.428,81 até R$ 2.826,65</td><td class="num">7,5%</td><td class="num">R$ 182,16</td></tr>
+              <tr><td>De R$ 2.826,66 até R$ 3.751,05</td><td class="num">15,0%</td><td class="num">R$ 394,16</td></tr>
+              <tr><td>De R$ 3.751,06 até R$ 4.664,68</td><td class="num">22,5%</td><td class="num">R$ 675,49</td></tr>
+              <tr><td>Acima de R$ 4.664,69</td><td class="num">27,5%</td><td class="num">R$ 908,73</td></tr>
+            </tbody>
+          </table>
+
+          <h2 style="margin-top: 20px;">Tabela de Desconto Adicional IRRF — 2026</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Rendimentos Tributáveis (R$)</th>
+                <th class="num">Regra / Fórmula</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Até R$ 5.000,00</td><td class="num">Isento de IRRF (imposto zerado)</td></tr>
+              <tr><td>De R$ 5.000,01 até R$ 7.350,00</td><td class="num">R$ 978,62 − (0,133145 × Rendimentos)</td></tr>
+              <tr><td>Acima de R$ 7.350,01</td><td class="num">R$ 0,00 (sem redutor adicional)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Tabela Progressiva INSS — 2026</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Faixa Salarial (R$)</th>
+                <th class="num">Alíquota</th>
+                <th class="num">Dedução (R$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Até R$ 1.621,00</td><td class="num">7,5%</td><td class="num">R$ 0,00</td></tr>
+              <tr><td>De R$ 1.621,01 até R$ 2.902,84</td><td class="num">9,0%</td><td class="num">R$ 24,32</td></tr>
+              <tr><td>De R$ 2.902,85 até R$ 4.354,27</td><td class="num">12,0%</td><td class="num">R$ 111,40</td></tr>
+              <tr><td>De R$ 4.354,28 até R$ 8.475,55</td><td class="num">14,0%</td><td class="num">R$ 198,49</td></tr>
+              <tr><td>Acima de R$ 8.475,55 (Teto INSS)</td><td class="num">Teto</td><td class="num">R$ 988,09</td></tr>
+            </tbody>
+          </table>
+
+          <h2 style="margin-top: 20px;">Parâmetros Fixos da Planilha</h2>
+          <table>
+            <tbody>
+              <tr><td>Dedução Simplificada Mensal</td><td class="num"><strong>R$ 607,20</strong></td></tr>
+              <tr><td>Dedução por Dependente (IRRF)</td><td class="num"><strong>R$ 189,59</strong></td></tr>
+              <tr><td>Cota Salário Família</td><td class="num"><strong>R$ 56,47</strong></td></tr>
+              <tr><td>Alíquota SERRAPREV (Efetivos)</td><td class="num"><strong>14,00%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEDUCAO_SIMPLIFICADA = 607.20;
+    const VALOR_DEPENDENTE = 189.59;
+    const VALOR_SAL_FAMILIA = 56.47;
+
+    const EVENTOS_EFETIVOS = [
+      "VENCIMENTO",
+      "ATS",
+      "ESTABILIDADE FINANCEIRA",
+      "GRATIFICAÇÃO (ACE & ACS)",
+      "INSAL",
+      "DIF. COMISSÃO",
+      "MÉDIA PROD.",
+      "OUTRO EVENTO 1",
+      "OUTRO EVENTO 2",
+      "OUTRO EVENTO 3",
+      "OUTRO EVENTO 4"
+    ];
+
+    const EVENTOS_HE = [
+      "MÉDIA HORA EXTRA 100% (TR)",
+      "MÉDIA HORA EXTRA 50% (TR)",
+      "HORA EXTRA 100%",
+      "HORA EXTRA 50%"
+    ];
+
+    const EVENTOS_NOTURNO = [
+      "ADICIONAL NOTURNO",
+      "MÉDIA ADICIONAL NOTURNO (TR)"
+    ];
+
+    const EVENTOS_COMISSIONADOS = [
+      "VENCIMENTO",
+      "COMISSÃO DE CARGO LEI 2099/2003",
+      "COMTISEG",
+      "OUTRO EVENTO 1",
+      "OUTRO EVENTO 2",
+      "OUTRO EVENTO 3",
+      "OUTRO EVENTO 4",
+      "OUTRO EVENTO 5"
+    ];
+
+    function brl(v) {
+      if (!isFinite(v) || Math.abs(v) < 0.00001) v = 0;
+      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function numFmt(v) {
+      if (!isFinite(v)) v = 0;
+      return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? (parseFloat(el.value) || 0) : 0;
+    }
+
+    // Conversão sexagesimal da planilha: =(INT(C)+MOD(C,1)*100/60)/12
+    function mediaSexagesimal(horas) {
+      const inteiro = Math.floor(horas);
+      const frac = horas - inteiro;
+      return (inteiro + (frac * 100) / 60) / 12;
+    }
+
+    // Tabela IRRF 2026
+    function obterFaixaIRRF(baseIRRF) {
+      if (baseIRRF <= 2428.80) return { aliq: 0, ded: 0 };
+      if (baseIRRF <= 2826.65) return { aliq: 0.075, ded: 182.16 };
+      if (baseIRRF <= 3751.05) return { aliq: 0.15, ded: 394.16 };
+      if (baseIRRF <= 4664.68) return { aliq: 0.225, ded: 675.49 };
+      return { aliq: 0.275, ded: 908.73 };
+    }
+
+    // Tabela de Desconto Adicional IRRF 2026
+    function obterDescontoAdicionalIRRF(rendimentoBruto) {
+      if (rendimentoBruto <= 5000.00) return 0;
+      if (rendimentoBruto <= 7350.00) return 978.62 - (0.133145 * rendimentoBruto);
+      return 0;
+    }
+
+    // Tabela Progressiva INSS 2026
+    function calcularINSS2026(remuneracao) {
+      if (remuneracao <= 0) return { aliq: 0, valor: 0 };
+      if (remuneracao <= 1621.00) return { aliq: 0.075, valor: remuneracao * 0.075 };
+      if (remuneracao <= 2902.84) return { aliq: 0.09, valor: remuneracao * 0.09 - 24.32 };
+      if (remuneracao <= 4354.27) return { aliq: 0.12, valor: remuneracao * 0.12 - 111.40 };
+      if (remuneracao <= 8475.55) return { aliq: 0.14, valor: remuneracao * 0.14 - 198.49 };
+      return { aliq: 0.14, valor: 988.09 };
+    }
+
+    function montarTabelas() {
+      // Efetivos - Proventos
+      const efBody = document.getElementById("ef_proventos_body");
+      EVENTOS_EFETIVOS.forEach((nome, i) => {
+        efBody.innerHTML += `
+          <tr>
+            <td>${nome}</td>
+            <td><input type="number" id="ef_base_${i}" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+            <td><input type="number" id="ef_avos_${i}" value="0" min="0" max="12" step="1" oninput="calcEfetivos()" /></td>
+            <td class="num calc" id="ef_prov_${i}">R$ 0,00</td>
+          </tr>
+        `;
+      });
+
+      // Efetivos - Horas Extras
+      const heBody = document.getElementById("ef_he_body");
+      EVENTOS_HE.forEach((nome, i) => {
+        heBody.innerHTML += `
+          <tr>
+            <td>${nome}</td>
+            <td><input type="number" id="ef_he_qtd_${i}" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+            <td class="num calc" id="ef_he_med_${i}">0,00</td>
+            <td><input type="number" id="ef_he_ch_${i}" value="0" step="1" oninput="calcEfetivos()" /></td>
+            <td class="num calc" id="ef_he_prov_${i}">R$ 0,00</td>
+          </tr>
+        `;
+      });
+
+      // Efetivos - Adicional Noturno
+      const notBody = document.getElementById("ef_noturno_body");
+      EVENTOS_NOTURNO.forEach((nome, i) => {
+        notBody.innerHTML += `
+          <tr>
+            <td>${nome}</td>
+            <td><input type="number" id="ef_not_qtd_${i}" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+            <td class="num calc" id="ef_not_med_${i}">0,00</td>
+            <td><input type="number" id="ef_not_ch_${i}" value="0" step="1" oninput="calcEfetivos()" /></td>
+            <td class="num calc" id="ef_not_prov_${i}">R$ 0,00</td>
+          </tr>
+        `;
+      });
+
+      // Comissionados e Contratados - Proventos
+      const ccBody = document.getElementById("cc_proventos_body");
+      EVENTOS_COMISSIONADOS.forEach((nome, i) => {
+        ccBody.innerHTML += `
+          <tr>
+            <td>${nome}</td>
+            <td><input type="number" id="cc_base_${i}" value="0" step="0.01" oninput="calcComissionados()" /></td>
+            <td><input type="number" id="cc_avos_${i}" value="0" min="0" max="12" step="1" oninput="calcComissionados()" /></td>
+            <td class="num calc" id="cc_prov_${i}">R$ 0,00</td>
+          </tr>
+        `;
+      });
+    }
+
+    function calcEfetivos() {
+      let totalBase = 0;
+      let totalProventos = 0;
+      const proventos = [];
+
+      EVENTOS_EFETIVOS.forEach((_, i) => {
+        const b = val(`ef_base_${i}`);
+        const a = val(`ef_avos_${i}`);
+        const p = (b / 12) * a;
+        proventos.push(p);
+        totalBase += b;
+        totalProventos += p;
+        document.getElementById(`ef_prov_${i}`).textContent = brl(p);
+      });
+
+      document.getElementById("ef_total_base").textContent = brl(totalBase);
+      document.getElementById("ef_total_proventos").textContent = brl(totalProventos);
+
+      // Médias de Horas Extras
+      const tr = val("ef_tr");
+      let heQtdTot = 0, heMedTot = 0, heProvTot = 0;
+      EVENTOS_HE.forEach((_, i) => {
+        const q = val(`ef_he_qtd_${i}`);
+        const ch = val(`ef_he_ch_${i}`);
+        const med = mediaSexagesimal(q);
+        const prov = ch > 0 ? Number(((tr / ch) * 2 * Number(med.toFixed(2))).toFixed(2)) : 0;
+        heQtdTot += q;
+        heMedTot += med;
+        heProvTot += prov;
+        document.getElementById(`ef_he_med_${i}`).textContent = numFmt(med);
+        document.getElementById(`ef_he_prov_${i}`).textContent = brl(prov);
+      });
+      document.getElementById("ef_he_qtd_tot").textContent = numFmt(heQtdTot);
+      document.getElementById("ef_he_med_tot").textContent = numFmt(heMedTot);
+      document.getElementById("ef_he_prov_tot").textContent = brl(heProvTot);
+
+      // Médias Adicional Noturno
+      let notQtdTot = 0, notMedTot = 0, notProvTot = 0;
+      EVENTOS_NOTURNO.forEach((_, i) => {
+        const q = val(`ef_not_qtd_${i}`);
+        const ch = val(`ef_not_ch_${i}`);
+        const med = mediaSexagesimal(q);
+        const prov = ch > 0 ? Number(((tr / ch) * 2 * Number(med.toFixed(2))).toFixed(2)) : 0;
+        notQtdTot += q;
+        notMedTot += med;
+        notProvTot += prov;
+        document.getElementById(`ef_not_med_${i}`).textContent = numFmt(med);
+        document.getElementById(`ef_not_prov_${i}`).textContent = brl(prov);
+      });
+      document.getElementById("ef_not_qtd_tot").textContent = numFmt(notQtdTot);
+      document.getElementById("ef_not_med_tot").textContent = numFmt(notMedTot);
+      document.getElementById("ef_not_prov_tot").textContent = brl(notProvTot);
+
+      // Hora-aula excedente
+      const haQtd = val("ef_ha_qtd");
+      const haCh = val("ef_ha_ch");
+      const haMed = haQtd / 12;
+      const haProv = haCh > 0 ? Number(((tr / haCh) * Number(haMed.toFixed(2))).toFixed(2)) : 0;
+      document.getElementById("ef_ha_med").textContent = numFmt(haMed);
+      document.getElementById("ef_ha_prov").textContent = brl(haProv);
+
+      // Substituição, Multisseriadas e Auxílio Doença
+      const subProv = val("ef_sub_mes") > 0 ? val("ef_sub_tot") / val("ef_sub_mes") : 0;
+      const mulProv = val("ef_mul_mes") > 0 ? val("ef_mul_tot") / val("ef_mul_mes") : 0;
+      const auxProv = val("ef_aux_mes") > 0 ? val("ef_aux_tot") / val("ef_aux_mes") : 0;
+      document.getElementById("ef_sub_prov").textContent = brl(subProv);
+      document.getElementById("ef_mul_prov").textContent = brl(mulProv);
+      document.getElementById("ef_aux_prov").textContent = brl(auxProv);
+
+      // SERRAPREV (14%)
+      const optante = document.getElementById("ef_optante").value;
+      const baseSerraprev = optante === "BASE NÃO OPTANTE"
+        ? (proventos[0] + proventos[1] + proventos[2] + proventos[3])
+        : totalProventos;
+      const serraprev = baseSerraprev * 0.14;
+
+      // Dependentes e Dedução IRRF
+      const dep = val("ef_dep");
+      const calcDep = VALOR_DEPENDENTE * dep;
+      const dedLegal = serraprev + calcDep;
+      const dedAplicada = Math.max(DEDUCAO_SIMPLIFICADA, dedLegal);
+
+      document.getElementById("ef_calc_dep").textContent = brl(calcDep);
+      document.getElementById("ef_ded_legal").textContent = brl(dedLegal);
+      document.getElementById("ef_ded_aplicada").textContent = brl(dedAplicada);
+
+      // IRRF Regra 2026
+      const baseIRRF = Math.max(0, totalProventos - dedAplicada);
+      const faixa = obterFaixaIRRF(baseIRRF);
+      const descAdicional = obterDescontoAdicionalIRRF(totalProventos);
+
+      let irrfSal = 0;
+      if (totalProventos > 5000.00) {
+        irrfSal = Math.max(0, (baseIRRF * faixa.aliq) - faixa.ded - descAdicional);
+      }
+
+      // Isento Abono Permanência
+      const abonoTotal = (val("ef_abono_base") / 12) * val("ef_abono_avos");
+      document.getElementById("ef_abono_total").textContent = brl(abonoTotal);
+
+      // Descontos Avulsos
+      const descAvulsos =
+        val("ef_desc_faltas") +
+        val("ef_desc_pensao") +
+        val("ef_desc_outro1") +
+        val("ef_desc_13adiant") +
+        val("ef_desc_outro2");
+      document.getElementById("ef_total_desc_avulsos").textContent = brl(descAvulsos);
+
+      // Fechamento
+      const totalEncargos = irrfSal + serraprev;
+      const totalLiquido = totalProventos - descAvulsos - totalEncargos + abonoTotal;
+
+      document.getElementById("ef_base_irrf").textContent = brl(baseIRRF);
+      document.getElementById("ef_aliq_ded_irrf").textContent = `${(faixa.aliq * 100).toFixed(2)}% | ${brl(faixa.ded)}`;
+      document.getElementById("ef_desc_adic_irrf").textContent = brl(descAdicional);
+      document.getElementById("ef_irrf_final").textContent = brl(irrfSal);
+      document.getElementById("ef_serraprev").textContent = brl(serraprev);
+      document.getElementById("ef_total_encargos").textContent = brl(totalEncargos);
+      document.getElementById("ef_total_liquido").textContent = brl(totalLiquido);
+    }
+
+    function calcComissionados() {
+      let totalBase = 0;
+      let totalProventos = 0;
+
+      EVENTOS_COMISSIONADOS.forEach((_, i) => {
+        const b = val(`cc_base_${i}`);
+        const a = val(`cc_avos_${i}`);
+        const p = (b / 12) * a;
+        totalBase += b;
+        totalProventos += p;
+        document.getElementById(`cc_prov_${i}`).textContent = brl(p);
+      });
+
+      document.getElementById("cc_total_base").textContent = brl(totalBase);
+      document.getElementById("cc_total_proventos").textContent = brl(totalProventos);
+
+      // Isento
+      const isentoTotal = (val("cc_isento_base") / 12) * val("cc_isento_avos");
+      document.getElementById("cc_isento_total").textContent = brl(isentoTotal);
+
+      // Descontos Avulsos
+      const descAvulsos =
+        val("cc_desc_faltas") +
+        val("cc_desc_pensao") +
+        val("cc_desc_outro1") +
+        val("cc_desc_13adiant") +
+        val("cc_desc_outro2");
+      document.getElementById("cc_total_desc_avulsos").textContent = brl(descAvulsos);
+
+      // INSS 2026
+      const inssObj = calcularINSS2026(totalProventos);
+      const inss = inssObj.valor;
+
+      // Dependentes e Deduções
+      const dep = val("cc_dep");
+      const calcDep = VALOR_DEPENDENTE * dep;
+      const salFam = VALOR_SAL_FAMILIA * dep;
+      const dedLegal = inss + calcDep;
+      const dedAplicada = Math.max(DEDUCAO_SIMPLIFICADA, dedLegal);
+
+      document.getElementById("cc_calc_dep").textContent = brl(calcDep);
+      document.getElementById("cc_sal_fam").textContent = brl(salFam);
+      document.getElementById("cc_ded_legal").textContent = brl(dedLegal);
+      document.getElementById("cc_ded_aplicada").textContent = brl(dedAplicada);
+
+      // IRRF 2026
+      const baseIRRF = Math.max(0, totalProventos - dedAplicada);
+      const faixa = obterFaixaIRRF(baseIRRF);
+      const descAdicional = obterDescontoAdicionalIRRF(totalProventos);
+
+      let irrfSal = 0;
+      if (totalProventos > 5000.00) {
+        irrfSal = Math.max(0, (baseIRRF * faixa.aliq) - faixa.ded - descAdicional);
+      }
+
+      const totalEncargos = irrfSal + inss;
+      const totalLiquido = totalProventos - totalEncargos - descAvulsos + isentoTotal;
+
+      document.getElementById("cc_aliq_inss").textContent = `${(inssObj.aliq * 100).toFixed(2)}%`;
+      document.getElementById("cc_inss").textContent = brl(inss);
+      document.getElementById("cc_base_irrf").textContent = brl(baseIRRF);
+      document.getElementById("cc_aliq_ded_irrf").textContent = `${(faixa.aliq * 100).toFixed(2)}% | ${brl(faixa.ded)}`;
+      document.getElementById("cc_desc_adic_irrf").textContent = brl(descAdicional);
+      document.getElementById("cc_irrf_final").textContent = brl(irrfSal);
+      document.getElementById("cc_total_encargos").textContent = brl(totalEncargos);
+      document.getElementById("cc_total_liquido").textContent = brl(totalLiquido);
+    }
+
+    function abrirAba(idAba, btn) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(idAba).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function limparTudo() {
+      document.querySelectorAll('input[type="number"]').forEach(inp => inp.value = 0);
+      document.querySelectorAll('input[type="text"], input[type="date"]').forEach(inp => inp.value = "");
+      calcEfetivos();
+      calcComissionados();
+    }
+
+    montarTabelas();
+    calcEfetivos();
+    calcComissionados();
+  </script>
+</body>
+</html>
