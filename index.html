@@ -695,7 +695,7 @@
                       <span class="soma-meta" id="ef_ha_hhmm">Soma: 00h00min</span>
                     </td>
                     <td class="num"><span class="calc-val" id="ef_ha_qtd">0,00</span></td>
-                    <td class="num"><span class="calc-val" id="ef_ha_med">0,00</span></td>
+                    <td class="num"><span class="calc-val" id="ef_ha_med">0,000</span></td>
                     <td><input type="number" id="ef_ha_ch" value="0" step="1" oninput="calcEfetivos()" /></td>
                     <td class="num"><span class="calc-val" id="ef_ha_prov">R$ 0,00</span></td>
                   </tr>
@@ -1555,19 +1555,19 @@
       document.getElementById("ef_not_med_tot").textContent = numFmt(notMedTot);
       document.getElementById("ef_not_prov_tot").textContent = brl(notProvTot);
 
-      // Hora-Aula Excedente
+      // Hora-Aula Excedente (com TRUNCAR em 2 casas decimais na Média das Horas)
       const rawHaSoma = document.getElementById("ef_ha_soma").value;
       const haRes = somarEConverterHoras(rawHaSoma);
       const haCh = val("ef_ha_ch");
-      const haMed = haRes.horasConvertidas / 12;
-      const haProv = haCh > 0 ? Number(((tr / haCh) * Number(haMed.toFixed(2))).toFixed(2)) : 0;
+      const haMed = Math.trunc((haRes.horasConvertidas / 12) * 100) / 100;
+      const haProv = haCh > 0 ? Number(((tr / haCh) * haMed).toFixed(2)) : 0;
 
       const haMetaEl = document.getElementById("ef_ha_hhmm");
       haMetaEl.textContent = `Soma: ${haRes.hhmm}`;
       haMetaEl.classList.toggle("ativo", haRes.totalMinutos > 0);
 
       document.getElementById("ef_ha_qtd").textContent = numFmt(haRes.horasConvertidas);
-      document.getElementById("ef_ha_med").textContent = numFmt(haMed);
+      document.getElementById("ef_ha_med").textContent = haMed.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
       document.getElementById("ef_ha_prov").textContent = brl(haProv);
       document.getElementById("ef_ha_qtd_tot").textContent = numFmt(haRes.horasConvertidas);
       document.getElementById("ef_ha_med_tot").textContent = numFmt(haMed);
