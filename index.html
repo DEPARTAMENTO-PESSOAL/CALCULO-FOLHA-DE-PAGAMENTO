@@ -1530,14 +1530,14 @@
       document.getElementById("ef_he_med_tot").textContent = numFmt(heMedTot);
       document.getElementById("ef_he_prov_tot").textContent = brl(heProvTot);
 
-      // Adicional Noturno
+      // Adicional Noturno: (TR / Carga Horária) * 25% * (60 / 52,5) * Média das Horas
       let notQtdTot = 0, notMedTot = 0, notProvTot = 0;
       EVENTOS_NOTURNO.forEach((_, i) => {
         const rawSoma = document.getElementById(`ef_not_soma_${i}`).value;
         const { totalMinutos, hhmm, horasConvertidas } = somarEConverterHoras(rawSoma);
         const ch = val(`ef_not_ch_${i}`);
         const med = horasConvertidas / 12;
-        const prov = ch > 0 ? Number(((tr / ch) * 2 * Number(med.toFixed(2))).toFixed(2)) : 0;
+        const prov = ch > 0 ? Number(((tr / ch) * 0.25 * (60 / 52.5) * Number(med.toFixed(2))).toFixed(2)) : 0;
 
         notQtdTot += horasConvertidas;
         notMedTot += med;
