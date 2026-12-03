@@ -385,19 +385,19 @@
       box-shadow: 0 0 0 3px var(--primaria-suave);
     }
 
-    /* Campo de soma de horas e minutos */
-    .soma-horas-wrap {
+    /* Campos de soma (horas/minutos e valores monetários) */
+    .soma-wrap {
       display: flex;
       align-items: center;
       gap: 4px;
     }
 
-    .soma-horas-wrap input {
+    .soma-wrap input {
       font-size: 0.82rem;
       padding: 6px 8px;
     }
 
-    .btn-add-hora {
+    .btn-add-parcela {
       flex-shrink: 0;
       border: 1px solid var(--primaria-borda);
       background: var(--primaria-suave);
@@ -414,20 +414,20 @@
       transition: all 0.15s;
     }
 
-    .btn-add-hora:hover {
+    .btn-add-parcela:hover {
       background: var(--primaria);
       color: #ffffff;
     }
 
-    .soma-horas-meta {
+    .soma-meta {
       display: block;
-      font-size: 0.71rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--subtexto);
       margin-top: 3px;
     }
 
-    .soma-horas-meta.ativo {
+    .soma-meta.ativo {
       color: var(--primaria);
     }
 
@@ -507,7 +507,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
-      .tabs, .controles-topo, .btn-add-hora { display: none !important; }
+      .tabs, .controles-topo, .btn-add-parcela { display: none !important; }
       .card, .kpi-card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
     }
   </style>
@@ -596,7 +596,17 @@
             <div class="form-inline">
               <div class="field">
                 <label for="ef_tr">Total Remuneração (TR) — R$</label>
-                <input type="number" id="ef_tr" value="0" step="0.01" oninput="calcEfetivos()" />
+                <div class="soma-wrap">
+                  <input
+                    type="text"
+                    id="ef_tr"
+                    placeholder="Ex.: 3.200,00 + 1.508,42"
+                    oninput="calcEfetivos()"
+                    onkeydown="atalhoSomaParcela(event, 'ef_tr')"
+                  />
+                  <button type="button" class="btn-add-parcela" title="Adicionar + parcela" onclick="adicionarParcela('ef_tr')">+</button>
+                </div>
+                <span class="soma-meta" id="ef_tr_meta">Total TR: R$ 0,00</span>
               </div>
             </div>
 
@@ -672,17 +682,17 @@
                   <tr>
                     <td>HORA-AULA EXCEDENTE</td>
                     <td>
-                      <div class="soma-horas-wrap">
+                      <div class="soma-wrap">
                         <input
                           type="text"
                           id="ef_ha_soma"
                           placeholder="Ex.: 10:30 + 5:45"
                           oninput="calcEfetivos()"
-                          onkeydown="atalhoSomaHoras(event, 'ef_ha_soma')"
+                          onkeydown="atalhoSomaParcela(event, 'ef_ha_soma')"
                         />
-                        <button type="button" class="btn-add-hora" title="Adicionar + parcela" onclick="adicionarParcelaHora('ef_ha_soma')">+</button>
+                        <button type="button" class="btn-add-parcela" title="Adicionar + parcela" onclick="adicionarParcela('ef_ha_soma')">+</button>
                       </div>
-                      <span class="soma-horas-meta" id="ef_ha_hhmm">Soma: 00h00min</span>
+                      <span class="soma-meta" id="ef_ha_hhmm">Soma: 00h00min</span>
                     </td>
                     <td class="num"><span class="calc-val" id="ef_ha_qtd">0,00</span></td>
                     <td class="num"><span class="calc-val" id="ef_ha_med">0,00</span></td>
@@ -705,37 +715,75 @@
 
             <br />
 
-            <table>
-              <thead>
-                <tr>
-                  <th>Outras Médias</th>
-                  <th class="num" style="width: 125px;">Total / Base</th>
-                  <th class="num" style="width: 95px;">Meses</th>
-                  <th class="num" style="width: 125px;">Provento</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>SUBSTITUIÇÃO</td>
-                  <td><input type="number" id="ef_sub_tot" value="0" step="0.01" oninput="calcEfetivos()" /></td>
-                  <td><input type="number" id="ef_sub_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
-                  <td class="num"><span class="calc-val" id="ef_sub_prov">R$ 0,00</span></td>
-                </tr>
-                <tr>
-                  <td>MULTISSERIADAS</td>
-                  <td><input type="number" id="ef_mul_tot" value="0" step="0.01" oninput="calcEfetivos()" /></td>
-                  <td><input type="number" id="ef_mul_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
-                  <td class="num"><span class="calc-val" id="ef_mul_prov">R$ 0,00</span></td>
-                </tr>
-                <tr>
-                  <td>AUXÍLIO DOENÇA</td>
-                  <td><input type="number" id="ef_aux_tot" value="0" step="0.01" oninput="calcEfetivos()" /></td>
-                  <td><input type="number" id="ef_aux_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
-                  <td class="num"><span class="calc-val" id="ef_aux_prov">R$ 0,00</span></td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="nota">* Digite as horas e minutos separadas por <strong>+</strong> (ex.: <code>10:30 + 05:45 + 02:15</code> ou <code>10,30 + 5,45</code>). A coluna <strong>Quantidade de Horas</strong> converte os minutos em horas automaticamente e <strong>Média das Horas</strong> divide o total por 12.</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Outras Médias</th>
+                    <th style="min-width: 210px;">Total / Base (Soma R$)</th>
+                    <th class="num" style="width: 95px;">Meses</th>
+                    <th class="num" style="width: 125px;">Provento</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>SUBSTITUIÇÃO</td>
+                    <td>
+                      <div class="soma-wrap">
+                        <input
+                          type="text"
+                          id="ef_sub_tot"
+                          placeholder="Ex.: 1.200,00 + 800,00"
+                          oninput="calcEfetivos()"
+                          onkeydown="atalhoSomaParcela(event, 'ef_sub_tot')"
+                        />
+                        <button type="button" class="btn-add-parcela" title="Adicionar + parcela" onclick="adicionarParcela('ef_sub_tot')">+</button>
+                      </div>
+                      <span class="soma-meta" id="ef_sub_meta">Total: R$ 0,00</span>
+                    </td>
+                    <td><input type="number" id="ef_sub_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
+                    <td class="num"><span class="calc-val" id="ef_sub_prov">R$ 0,00</span></td>
+                  </tr>
+                  <tr>
+                    <td>MULTISSERIADAS</td>
+                    <td>
+                      <div class="soma-wrap">
+                        <input
+                          type="text"
+                          id="ef_mul_tot"
+                          placeholder="Ex.: 500,00 + 450,00"
+                          oninput="calcEfetivos()"
+                          onkeydown="atalhoSomaParcela(event, 'ef_mul_tot')"
+                        />
+                        <button type="button" class="btn-add-parcela" title="Adicionar + parcela" onclick="adicionarParcela('ef_mul_tot')">+</button>
+                      </div>
+                      <span class="soma-meta" id="ef_mul_meta">Total: R$ 0,00</span>
+                    </td>
+                    <td><input type="number" id="ef_mul_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
+                    <td class="num"><span class="calc-val" id="ef_mul_prov">R$ 0,00</span></td>
+                  </tr>
+                  <tr>
+                    <td>AUXÍLIO DOENÇA</td>
+                    <td>
+                      <div class="soma-wrap">
+                        <input
+                          type="text"
+                          id="ef_aux_tot"
+                          placeholder="Ex.: 900,00 + 600,00"
+                          oninput="calcEfetivos()"
+                          onkeydown="atalhoSomaParcela(event, 'ef_aux_tot')"
+                        />
+                        <button type="button" class="btn-add-parcela" title="Adicionar + parcela" onclick="adicionarParcela('ef_aux_tot')">+</button>
+                      </div>
+                      <span class="soma-meta" id="ef_aux_meta">Total: R$ 0,00</span>
+                    </td>
+                    <td><input type="number" id="ef_aux_mes" value="0" step="1" oninput="calcEfetivos()" /></td>
+                    <td class="num"><span class="calc-val" id="ef_aux_prov">R$ 0,00</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota">* Você pode somar parcelas com <strong>+</strong> (ou tecla <strong>Enter</strong> / botão <strong>+</strong>) tanto nos campos de horas/minutos (ex.: <code>10:30 + 05:45</code>) quanto nos campos de valores em reais (ex.: <code>3.200,00 + 1.508,42</code>).</p>
           </details>
         </div>
 
@@ -1201,9 +1249,58 @@
     }
 
     /**
+     * Interpreta e soma valores monetários em formato brasileiro ou decimal:
+     * Ex.: "3.200,00 + 1.508,42", "3000 + 1200 + 508,42", "4708.42", "1.500 - 200"
+     */
+    function somarValoresMonetarios(texto) {
+      if (!texto || !texto.trim()) return 0;
+
+      const normalizado = texto
+        .replace(/r\$/gi, "")
+        .replace(/\s*-\s*/g, " + -")
+        .trim();
+
+      const partes = normalizado
+        .split(/[+;\n]+/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      let total = 0;
+
+      partes.forEach(item => {
+        const sinal = item.startsWith("-") ? -1 : 1;
+        let numStr = item.replace(/^[+-]+/, "").trim();
+        if (!numStr) return;
+
+        if (numStr.includes(".") && numStr.includes(",")) {
+          if (numStr.lastIndexOf(",") > numStr.lastIndexOf(".")) {
+            numStr = numStr.replace(/\./g, "").replace(",", ".");
+          } else {
+            numStr = numStr.replace(/,/g, "");
+          }
+        } else if (numStr.includes(",")) {
+          numStr = numStr.replace(",", ".");
+        } else if (numStr.includes(".")) {
+          const pedacos = numStr.split(".");
+          if (pedacos.length > 2) {
+            numStr = pedacos.join("");
+          } else if (pedacos.length === 2 && pedacos[1].length === 3 && pedacos[0].length >= 1) {
+            numStr = pedacos.join("");
+          }
+        }
+
+        const n = parseFloat(numStr);
+        if (!isNaN(n) && isFinite(n)) {
+          total += sinal * n;
+        }
+      });
+
+      return Math.round(total * 100) / 100;
+    }
+
+    /**
      * Interpreta expressões de horas e minutos como:
      * "10:30 + 5:45", "10,30 + 5,45 + 2,20", "10.30 + 5.45", "10h30 + 5h45", "12 + 3:15"
-     * Soma todos os minutos e devolve o total formatado em HHhMMmin e o total convertido em horas decimais.
      */
     function somarEConverterHoras(texto) {
       if (!texto || !texto.trim()) {
@@ -1261,7 +1358,7 @@
       return { totalMinutos, hhmm, horasConvertidas };
     }
 
-    function adicionarParcelaHora(inputId) {
+    function adicionarParcela(inputId) {
       const inp = document.getElementById(inputId);
       if (!inp) return;
       const atual = inp.value.trim();
@@ -1271,10 +1368,10 @@
       inp.focus();
     }
 
-    function atalhoSomaHoras(e, inputId) {
+    function atalhoSomaParcela(e, inputId) {
       if (e.key === "Enter") {
         e.preventDefault();
-        adicionarParcelaHora(inputId);
+        adicionarParcela(inputId);
       }
     }
 
@@ -1323,17 +1420,17 @@
           <tr>
             <td>${item.nome}</td>
             <td>
-              <div class="soma-horas-wrap">
+              <div class="soma-wrap">
                 <input
                   type="text"
                   id="ef_he_soma_${i}"
                   placeholder="Ex.: 10:30 + 5:45"
                   oninput="calcEfetivos()"
-                  onkeydown="atalhoSomaHoras(event, 'ef_he_soma_${i}')"
+                  onkeydown="atalhoSomaParcela(event, 'ef_he_soma_${i}')"
                 />
-                <button type="button" class="btn-add-hora" title="Adicionar + parcela" onclick="adicionarParcelaHora('ef_he_soma_${i}')">+</button>
+                <button type="button" class="btn-add-parcela" title="Adicionar + parcela" onclick="adicionarParcela('ef_he_soma_${i}')">+</button>
               </div>
-              <span class="soma-horas-meta" id="ef_he_hhmm_${i}">Soma: 00h00min</span>
+              <span class="soma-meta" id="ef_he_hhmm_${i}">Soma: 00h00min</span>
             </td>
             <td class="num"><span class="calc-val" id="ef_he_qtd_${i}">0,00</span></td>
             <td class="num"><span class="calc-val" id="ef_he_med_${i}">0,00</span></td>
@@ -1349,17 +1446,17 @@
           <tr>
             <td>${item.nome}</td>
             <td>
-              <div class="soma-horas-wrap">
+              <div class="soma-wrap">
                 <input
                   type="text"
                   id="ef_not_soma_${i}"
                   placeholder="Ex.: 08:20 + 04:40"
                   oninput="calcEfetivos()"
-                  onkeydown="atalhoSomaHoras(event, 'ef_not_soma_${i}')"
+                  onkeydown="atalhoSomaParcela(event, 'ef_not_soma_${i}')"
                 />
-                <button type="button" class="btn-add-hora" title="Adicionar + parcela" onclick="adicionarParcelaHora('ef_not_soma_${i}')">+</button>
+                <button type="button" class="btn-add-parcela" title="Adicionar + parcela" onclick="adicionarParcela('ef_not_soma_${i}')">+</button>
               </div>
-              <span class="soma-horas-meta" id="ef_not_hhmm_${i}">Soma: 00h00min</span>
+              <span class="soma-meta" id="ef_not_hhmm_${i}">Soma: 00h00min</span>
             </td>
             <td class="num"><span class="calc-val" id="ef_not_qtd_${i}">0,00</span></td>
             <td class="num"><span class="calc-val" id="ef_not_med_${i}">0,00</span></td>
@@ -1400,7 +1497,12 @@
       document.getElementById("ef_total_base").textContent = brl(totalBase);
       document.getElementById("ef_total_proventos").textContent = brl(totalProventos);
 
-      const tr = val("ef_tr");
+      // Total Remuneração (TR) com suporte à soma de valores
+      const trRaw = document.getElementById("ef_tr").value;
+      const tr = somarValoresMonetarios(trRaw);
+      const trMetaEl = document.getElementById("ef_tr_meta");
+      trMetaEl.textContent = `Total TR: ${brl(tr)}`;
+      trMetaEl.classList.toggle("ativo", tr > 0);
 
       // Horas Extras
       let heQtdTot = 0, heMedTot = 0, heProvTot = 0;
@@ -1471,10 +1573,26 @@
       document.getElementById("ef_ha_med_tot").textContent = numFmt(haMed);
       document.getElementById("ef_ha_prov_tot").textContent = brl(haProv);
 
-      // Outras Médias
-      const subProv = val("ef_sub_mes") > 0 ? val("ef_sub_tot") / val("ef_sub_mes") : 0;
-      const mulProv = val("ef_mul_mes") > 0 ? val("ef_mul_tot") / val("ef_mul_mes") : 0;
-      const auxProv = val("ef_aux_mes") > 0 ? val("ef_aux_tot") / val("ef_aux_mes") : 0;
+      // Outras Médias (com soma automática de valores monetários)
+      const subTot = somarValoresMonetarios(document.getElementById("ef_sub_tot").value);
+      const mulTot = somarValoresMonetarios(document.getElementById("ef_mul_tot").value);
+      const auxTot = somarValoresMonetarios(document.getElementById("ef_aux_tot").value);
+
+      const subMeta = document.getElementById("ef_sub_meta");
+      subMeta.textContent = `Total: ${brl(subTot)}`;
+      subMeta.classList.toggle("ativo", subTot > 0);
+
+      const mulMeta = document.getElementById("ef_mul_meta");
+      mulMeta.textContent = `Total: ${brl(mulTot)}`;
+      mulMeta.classList.toggle("ativo", mulTot > 0);
+
+      const auxMeta = document.getElementById("ef_aux_meta");
+      auxMeta.textContent = `Total: ${brl(auxTot)}`;
+      auxMeta.classList.toggle("ativo", auxTot > 0);
+
+      const subProv = val("ef_sub_mes") > 0 ? subTot / val("ef_sub_mes") : 0;
+      const mulProv = val("ef_mul_mes") > 0 ? mulTot / val("ef_mul_mes") : 0;
+      const auxProv = val("ef_aux_mes") > 0 ? auxTot / val("ef_aux_mes") : 0;
       document.getElementById("ef_sub_prov").textContent = brl(subProv);
       document.getElementById("ef_mul_prov").textContent = brl(mulProv);
       document.getElementById("ef_aux_prov").textContent = brl(auxProv);
@@ -1625,8 +1743,8 @@
       document.getElementById("ef_avos_4").value = 12;
       document.getElementById("ef_dep").value = 2;
 
-      // Exemplo de Médias e Verbas Variáveis
-      document.getElementById("ef_tr").value = 4708.42;
+      // Exemplo de Médias e Verbas Variáveis (com soma de valores e soma de horas)
+      document.getElementById("ef_tr").value = "3.200,00 + 1.508,42";
       document.getElementById("ef_he_soma_1").value = "10:30 + 15:45 + 20:15 + 13:30";
       document.getElementById("ef_he_ch_1").value = 200;
 
