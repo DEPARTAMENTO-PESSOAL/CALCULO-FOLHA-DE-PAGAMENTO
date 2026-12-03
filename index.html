@@ -98,7 +98,7 @@
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1320px;
       margin: 0 auto;
     }
 
@@ -301,12 +301,12 @@
     /* Layout em duas colunas */
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1.42fr 1fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 1040px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
 
@@ -329,27 +329,32 @@
       justify-content: space-between;
     }
 
+    .table-scroll {
+      overflow-x: auto;
+    }
+
     /* Tabelas */
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     th {
       text-align: left;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       color: var(--subtexto);
-      padding: 8px 10px;
+      padding: 8px 8px;
       border-bottom: 2px solid var(--borda);
     }
 
     td {
-      padding: 8px 10px;
+      padding: 8px 8px;
       border-bottom: 1px solid var(--borda);
+      vertical-align: middle;
     }
 
     tbody tr:hover {
@@ -362,11 +367,11 @@
     /* Campos de entrada */
     input[type="number"], input[type="text"], input[type="date"], select {
       width: 100%;
-      padding: 7px 10px;
+      padding: 7px 9px;
       border: 1px solid var(--input-borda);
       border-radius: 8px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       background: var(--input-bg);
       color: var(--texto);
       transition: border-color 0.15s, box-shadow 0.15s;
@@ -380,15 +385,62 @@
       box-shadow: 0 0 0 3px var(--primaria-suave);
     }
 
+    /* Campo de soma de horas e minutos */
+    .soma-horas-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .soma-horas-wrap input {
+      font-size: 0.82rem;
+      padding: 6px 8px;
+    }
+
+    .btn-add-hora {
+      flex-shrink: 0;
+      border: 1px solid var(--primaria-borda);
+      background: var(--primaria-suave);
+      color: var(--primaria);
+      font-weight: 700;
+      font-size: 0.88rem;
+      width: 28px;
+      height: 31px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .btn-add-hora:hover {
+      background: var(--primaria);
+      color: #ffffff;
+    }
+
+    .soma-horas-meta {
+      display: block;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--subtexto);
+      margin-top: 3px;
+    }
+
+    .soma-horas-meta.ativo {
+      color: var(--primaria);
+    }
+
     /* Pílula de resultado calculado */
     .calc-val {
       display: inline-block;
       background: var(--pill-bg);
       color: var(--pill-texto);
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
     }
 
     .total-row td {
@@ -396,8 +448,8 @@
       color: var(--texto);
       font-weight: 700;
       border-bottom: none;
-      padding-top: 11px;
-      padding-bottom: 11px;
+      padding-top: 10px;
+      padding-bottom: 10px;
     }
 
     .form-inline {
@@ -455,7 +507,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
-      .tabs, .controles-topo { display: none !important; }
+      .tabs, .controles-topo, .btn-add-hora { display: none !important; }
       .card, .kpi-card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
     }
   </style>
@@ -539,83 +591,117 @@
           </div>
 
           <!-- SANFONA DE MÉDIAS -->
-          <details class="card">
+          <details class="card" open>
             <summary>Cálculo de Médias e Verbas Variáveis (Horas Extras, Noturno, Substituição)</summary>
             <div class="form-inline">
               <div class="field">
-                <label for="ef_tr">Total Remuneração — TR (R$)</label>
+                <label for="ef_tr">Total Remuneração (TR) — R$</label>
                 <input type="number" id="ef_tr" value="0" step="0.01" oninput="calcEfetivos()" />
               </div>
             </div>
 
-            <table>
-              <thead>
-                <tr>
-                  <th>Horas Extras</th>
-                  <th class="num" style="width: 100px;">Qtd. Horas</th>
-                  <th class="num" style="width: 90px;">Média/12</th>
-                  <th class="num" style="width: 90px;">Carga Hor.</th>
-                  <th class="num" style="width: 115px;">Provento</th>
-                </tr>
-              </thead>
-              <tbody id="ef_he_body"></tbody>
-              <tfoot>
-                <tr class="total-row">
-                  <td>Total Horas Extras</td>
-                  <td class="num" id="ef_he_qtd_tot">0,00</td>
-                  <td class="num" id="ef_he_med_tot">0,00</td>
-                  <td class="center">—</td>
-                  <td class="num" id="ef_he_prov_tot">R$ 0,00</td>
-                </tr>
-              </tfoot>
-            </table>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Evento</th>
+                    <th style="min-width: 185px;">Adicionar Horas e Minutos</th>
+                    <th class="num" style="width: 105px;">Quantidade de Horas</th>
+                    <th class="num" style="width: 92px;">Média das Horas</th>
+                    <th class="num" style="width: 82px;">Carga Horária</th>
+                    <th class="num" style="width: 112px;">Provento</th>
+                  </tr>
+                </thead>
+                <tbody id="ef_he_body"></tbody>
+                <tfoot>
+                  <tr class="total-row">
+                    <td>Total</td>
+                    <td></td>
+                    <td class="num" id="ef_he_qtd_tot">0,00</td>
+                    <td class="num" id="ef_he_med_tot">0,00</td>
+                    <td class="center">—</td>
+                    <td class="num" id="ef_he_prov_tot">R$ 0,00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
 
             <br />
 
-            <table>
-              <thead>
-                <tr>
-                  <th>Adicional Noturno</th>
-                  <th class="num" style="width: 100px;">Qtd. Horas</th>
-                  <th class="num" style="width: 90px;">Média/12</th>
-                  <th class="num" style="width: 90px;">Carga Hor.</th>
-                  <th class="num" style="width: 115px;">Provento</th>
-                </tr>
-              </thead>
-              <tbody id="ef_noturno_body"></tbody>
-              <tfoot>
-                <tr class="total-row">
-                  <td>Total Adicional Noturno</td>
-                  <td class="num" id="ef_not_qtd_tot">0,00</td>
-                  <td class="num" id="ef_not_med_tot">0,00</td>
-                  <td class="center">—</td>
-                  <td class="num" id="ef_not_prov_tot">R$ 0,00</td>
-                </tr>
-              </tfoot>
-            </table>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Evento</th>
+                    <th style="min-width: 185px;">Adicionar Horas e Minutos</th>
+                    <th class="num" style="width: 105px;">Quantidade de Horas</th>
+                    <th class="num" style="width: 92px;">Média das Horas</th>
+                    <th class="num" style="width: 82px;">Carga Horária</th>
+                    <th class="num" style="width: 112px;">Provento</th>
+                  </tr>
+                </thead>
+                <tbody id="ef_noturno_body"></tbody>
+                <tfoot>
+                  <tr class="total-row">
+                    <td>Total</td>
+                    <td></td>
+                    <td class="num" id="ef_not_qtd_tot">0,00</td>
+                    <td class="num" id="ef_not_med_tot">0,00</td>
+                    <td class="center">—</td>
+                    <td class="num" id="ef_not_prov_tot">R$ 0,00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
 
             <br />
 
-            <table>
-              <thead>
-                <tr>
-                  <th>Hora-Aula Excedente</th>
-                  <th class="num" style="width: 100px;">Qtd. Horas</th>
-                  <th class="num" style="width: 90px;">Média/12</th>
-                  <th class="num" style="width: 90px;">Carga Hor.</th>
-                  <th class="num" style="width: 115px;">Provento</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>HORA-AULA EXCEDENTE</td>
-                  <td><input type="number" id="ef_ha_qtd" value="0" step="0.01" oninput="calcEfetivos()" /></td>
-                  <td class="num"><span class="calc-val" id="ef_ha_med">0,00</span></td>
-                  <td><input type="number" id="ef_ha_ch" value="0" step="1" oninput="calcEfetivos()" /></td>
-                  <td class="num"><span class="calc-val" id="ef_ha_prov">R$ 0,00</span></td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Evento</th>
+                    <th style="min-width: 185px;">Adicionar Horas e Minutos</th>
+                    <th class="num" style="width: 105px;">Quantidade de Horas</th>
+                    <th class="num" style="width: 92px;">Média das Horas</th>
+                    <th class="num" style="width: 82px;">Carga Horária</th>
+                    <th class="num" style="width: 112px;">Provento</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>HORA-AULA EXCEDENTE</td>
+                    <td>
+                      <div class="soma-horas-wrap">
+                        <input
+                          type="text"
+                          id="ef_ha_soma"
+                          placeholder="Ex.: 10:30 + 5:45"
+                          oninput="calcEfetivos()"
+                          onkeydown="atalhoSomaHoras(event, 'ef_ha_soma')"
+                        />
+                        <button type="button" class="btn-add-hora" title="Adicionar + parcela" onclick="adicionarParcelaHora('ef_ha_soma')">+</button>
+                      </div>
+                      <span class="soma-horas-meta" id="ef_ha_hhmm">Soma: 00h00min</span>
+                    </td>
+                    <td class="num"><span class="calc-val" id="ef_ha_qtd">0,00</span></td>
+                    <td class="num"><span class="calc-val" id="ef_ha_med">0,00</span></td>
+                    <td><input type="number" id="ef_ha_ch" value="0" step="1" oninput="calcEfetivos()" /></td>
+                    <td class="num"><span class="calc-val" id="ef_ha_prov">R$ 0,00</span></td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="total-row">
+                    <td>Total</td>
+                    <td></td>
+                    <td class="num" id="ef_ha_qtd_tot">0,00</td>
+                    <td class="num" id="ef_ha_med_tot">0,00</td>
+                    <td class="center">—</td>
+                    <td class="num" id="ef_ha_prov_tot">R$ 0,00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
 
             <br />
 
@@ -649,7 +735,7 @@
                 </tr>
               </tbody>
             </table>
-            <p class="nota">* Apoio de cálculo proporcional conforme as fórmulas da planilha.</p>
+            <p class="nota">* Digite as horas e minutos separadas por <strong>+</strong> (ex.: <code>10:30 + 05:45 + 02:15</code> ou <code>10,30 + 5,45</code>). A coluna <strong>Quantidade de Horas</strong> converte os minutos em horas automaticamente e <strong>Média das Horas</strong> divide o total por 12.</p>
           </details>
         </div>
 
@@ -1077,15 +1163,15 @@
     ];
 
     const EVENTOS_HE = [
-      "MÉDIA HORA EXTRA 100% (TR)",
-      "MÉDIA HORA EXTRA 50% (TR)",
-      "HORA EXTRA 100%",
-      "HORA EXTRA 50%"
+      { nome: "MÉDIA HORA EXTRA 100% (TR)", chPadrao: 0 },
+      { nome: "MÉDIA HORA EXTRA 50% (TR)", chPadrao: 200 },
+      { nome: "HORA EXTRA 100%", chPadrao: 0 },
+      { nome: "HORA EXTRA 50%", chPadrao: 200 }
     ];
 
     const EVENTOS_NOTURNO = [
-      "ADICIONAL NOTURNO",
-      "MÉDIA ADICIONAL NOTURNO (TR)"
+      { nome: "ADICIONAL NOTURNO", chPadrao: 0 },
+      { nome: "MÉDIA ADICIONAL NOTURNO (TR)", chPadrao: 0 }
     ];
 
     const EVENTOS_COMISSIONADOS = [
@@ -1114,11 +1200,82 @@
       return el ? (parseFloat(el.value) || 0) : 0;
     }
 
-    // Conversão sexagesimal da planilha: =(INT(C)+MOD(C,1)*100/60)/12
-    function mediaSexagesimal(horas) {
-      const inteiro = Math.floor(horas);
-      const frac = horas - inteiro;
-      return (inteiro + (frac * 100) / 60) / 12;
+    /**
+     * Interpreta expressões de horas e minutos como:
+     * "10:30 + 5:45", "10,30 + 5,45 + 2,20", "10.30 + 5.45", "10h30 + 5h45", "12 + 3:15"
+     * Soma todos os minutos e devolve o total formatado em HHhMMmin e o total convertido em horas decimais.
+     */
+    function somarEConverterHoras(texto) {
+      if (!texto || !texto.trim()) {
+        return { totalMinutos: 0, hhmm: "00h00min", horasConvertidas: 0 };
+      }
+
+      const partes = texto
+        .split(/[+;\n]+/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      let totalMinutos = 0;
+
+      partes.forEach(item => {
+        const limpo = item
+          .toLowerCase()
+          .replace(/(mins?|hrs?)$/g, "")
+          .trim();
+
+        if (!limpo) return;
+
+        if (limpo.includes(":")) {
+          const [hStr, mStr = "0"] = limpo.split(":");
+          const h = parseInt(hStr, 10) || 0;
+          const m = parseInt(mStr.replace(/\D/g, ""), 10) || 0;
+          totalMinutos += h * 60 + m;
+        } else if (limpo.includes("h")) {
+          const [hStr, mStr = "0"] = limpo.split("h");
+          const h = parseInt(hStr, 10) || 0;
+          const m = parseInt(mStr.replace(/\D/g, ""), 10) || 0;
+          totalMinutos += h * 60 + m;
+        } else if (limpo.includes(",") || limpo.includes(".")) {
+          const sep = limpo.includes(",") ? "," : ".";
+          const [hStr, mRaw = "0"] = limpo.split(sep);
+          const h = parseInt(hStr, 10) || 0;
+          const digits = mRaw.replace(/\D/g, "");
+          let m = 0;
+          if (digits.length === 1) {
+            m = parseInt(digits, 10) * 10;
+          } else if (digits.length >= 2) {
+            m = parseInt(digits.slice(0, 2), 10) || 0;
+          }
+          totalMinutos += h * 60 + m;
+        } else {
+          const h = parseInt(limpo.replace(/\D/g, ""), 10);
+          if (!isNaN(h)) totalMinutos += h * 60;
+        }
+      });
+
+      const hh = Math.floor(totalMinutos / 60);
+      const mm = totalMinutos % 60;
+      const hhmm = `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}min`;
+      const horasConvertidas = totalMinutos / 60;
+
+      return { totalMinutos, hhmm, horasConvertidas };
+    }
+
+    function adicionarParcelaHora(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const atual = inp.value.trim();
+      if (atual && !atual.endsWith("+")) {
+        inp.value = `${atual} + `;
+      }
+      inp.focus();
+    }
+
+    function atalhoSomaHoras(e, inputId) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        adicionarParcelaHora(inputId);
+      }
     }
 
     // Tabela IRRF 2026
@@ -1161,26 +1318,52 @@
       });
 
       const heBody = document.getElementById("ef_he_body");
-      EVENTOS_HE.forEach((nome, i) => {
+      EVENTOS_HE.forEach((item, i) => {
         heBody.innerHTML += `
           <tr>
-            <td>${nome}</td>
-            <td><input type="number" id="ef_he_qtd_${i}" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+            <td>${item.nome}</td>
+            <td>
+              <div class="soma-horas-wrap">
+                <input
+                  type="text"
+                  id="ef_he_soma_${i}"
+                  placeholder="Ex.: 10:30 + 5:45"
+                  oninput="calcEfetivos()"
+                  onkeydown="atalhoSomaHoras(event, 'ef_he_soma_${i}')"
+                />
+                <button type="button" class="btn-add-hora" title="Adicionar + parcela" onclick="adicionarParcelaHora('ef_he_soma_${i}')">+</button>
+              </div>
+              <span class="soma-horas-meta" id="ef_he_hhmm_${i}">Soma: 00h00min</span>
+            </td>
+            <td class="num"><span class="calc-val" id="ef_he_qtd_${i}">0,00</span></td>
             <td class="num"><span class="calc-val" id="ef_he_med_${i}">0,00</span></td>
-            <td><input type="number" id="ef_he_ch_${i}" value="0" step="1" oninput="calcEfetivos()" /></td>
+            <td><input type="number" id="ef_he_ch_${i}" value="${item.chPadrao}" step="1" oninput="calcEfetivos()" /></td>
             <td class="num"><span class="calc-val" id="ef_he_prov_${i}">R$ 0,00</span></td>
           </tr>
         `;
       });
 
       const notBody = document.getElementById("ef_noturno_body");
-      EVENTOS_NOTURNO.forEach((nome, i) => {
+      EVENTOS_NOTURNO.forEach((item, i) => {
         notBody.innerHTML += `
           <tr>
-            <td>${nome}</td>
-            <td><input type="number" id="ef_not_qtd_${i}" value="0" step="0.01" oninput="calcEfetivos()" /></td>
+            <td>${item.nome}</td>
+            <td>
+              <div class="soma-horas-wrap">
+                <input
+                  type="text"
+                  id="ef_not_soma_${i}"
+                  placeholder="Ex.: 08:20 + 04:40"
+                  oninput="calcEfetivos()"
+                  onkeydown="atalhoSomaHoras(event, 'ef_not_soma_${i}')"
+                />
+                <button type="button" class="btn-add-hora" title="Adicionar + parcela" onclick="adicionarParcelaHora('ef_not_soma_${i}')">+</button>
+              </div>
+              <span class="soma-horas-meta" id="ef_not_hhmm_${i}">Soma: 00h00min</span>
+            </td>
+            <td class="num"><span class="calc-val" id="ef_not_qtd_${i}">0,00</span></td>
             <td class="num"><span class="calc-val" id="ef_not_med_${i}">0,00</span></td>
-            <td><input type="number" id="ef_not_ch_${i}" value="0" step="1" oninput="calcEfetivos()" /></td>
+            <td><input type="number" id="ef_not_ch_${i}" value="${item.chPadrao}" step="1" oninput="calcEfetivos()" /></td>
             <td class="num"><span class="calc-val" id="ef_not_prov_${i}">R$ 0,00</span></td>
           </tr>
         `;
@@ -1218,16 +1401,26 @@
       document.getElementById("ef_total_proventos").textContent = brl(totalProventos);
 
       const tr = val("ef_tr");
+
+      // Horas Extras
       let heQtdTot = 0, heMedTot = 0, heProvTot = 0;
-      EVENTOS_HE.forEach((nome, i) => {
-        const q = val(`ef_he_qtd_${i}`);
+      EVENTOS_HE.forEach((item, i) => {
+        const rawSoma = document.getElementById(`ef_he_soma_${i}`).value;
+        const { totalMinutos, hhmm, horasConvertidas } = somarEConverterHoras(rawSoma);
         const ch = val(`ef_he_ch_${i}`);
-        const med = mediaSexagesimal(q);
-        const fator = nome.includes("50%") ? 1.5 : 2;
+        const med = horasConvertidas / 12;
+        const fator = item.nome.includes("50%") ? 1.5 : 2;
         const prov = ch > 0 ? Number(((tr / ch) * fator * Number(med.toFixed(2))).toFixed(2)) : 0;
-        heQtdTot += q;
+
+        heQtdTot += horasConvertidas;
         heMedTot += med;
         heProvTot += prov;
+
+        const metaEl = document.getElementById(`ef_he_hhmm_${i}`);
+        metaEl.textContent = `Soma: ${hhmm}`;
+        metaEl.classList.toggle("ativo", totalMinutos > 0);
+
+        document.getElementById(`ef_he_qtd_${i}`).textContent = numFmt(horasConvertidas);
         document.getElementById(`ef_he_med_${i}`).textContent = numFmt(med);
         document.getElementById(`ef_he_prov_${i}`).textContent = brl(prov);
       });
@@ -1235,15 +1428,24 @@
       document.getElementById("ef_he_med_tot").textContent = numFmt(heMedTot);
       document.getElementById("ef_he_prov_tot").textContent = brl(heProvTot);
 
+      // Adicional Noturno
       let notQtdTot = 0, notMedTot = 0, notProvTot = 0;
       EVENTOS_NOTURNO.forEach((_, i) => {
-        const q = val(`ef_not_qtd_${i}`);
+        const rawSoma = document.getElementById(`ef_not_soma_${i}`).value;
+        const { totalMinutos, hhmm, horasConvertidas } = somarEConverterHoras(rawSoma);
         const ch = val(`ef_not_ch_${i}`);
-        const med = mediaSexagesimal(q);
+        const med = horasConvertidas / 12;
         const prov = ch > 0 ? Number(((tr / ch) * 2 * Number(med.toFixed(2))).toFixed(2)) : 0;
-        notQtdTot += q;
+
+        notQtdTot += horasConvertidas;
         notMedTot += med;
         notProvTot += prov;
+
+        const metaEl = document.getElementById(`ef_not_hhmm_${i}`);
+        metaEl.textContent = `Soma: ${hhmm}`;
+        metaEl.classList.toggle("ativo", totalMinutos > 0);
+
+        document.getElementById(`ef_not_qtd_${i}`).textContent = numFmt(horasConvertidas);
         document.getElementById(`ef_not_med_${i}`).textContent = numFmt(med);
         document.getElementById(`ef_not_prov_${i}`).textContent = brl(prov);
       });
@@ -1251,13 +1453,25 @@
       document.getElementById("ef_not_med_tot").textContent = numFmt(notMedTot);
       document.getElementById("ef_not_prov_tot").textContent = brl(notProvTot);
 
-      const haQtd = val("ef_ha_qtd");
+      // Hora-Aula Excedente
+      const rawHaSoma = document.getElementById("ef_ha_soma").value;
+      const haRes = somarEConverterHoras(rawHaSoma);
       const haCh = val("ef_ha_ch");
-      const haMed = haQtd / 12;
+      const haMed = haRes.horasConvertidas / 12;
       const haProv = haCh > 0 ? Number(((tr / haCh) * Number(haMed.toFixed(2))).toFixed(2)) : 0;
+
+      const haMetaEl = document.getElementById("ef_ha_hhmm");
+      haMetaEl.textContent = `Soma: ${haRes.hhmm}`;
+      haMetaEl.classList.toggle("ativo", haRes.totalMinutos > 0);
+
+      document.getElementById("ef_ha_qtd").textContent = numFmt(haRes.horasConvertidas);
       document.getElementById("ef_ha_med").textContent = numFmt(haMed);
       document.getElementById("ef_ha_prov").textContent = brl(haProv);
+      document.getElementById("ef_ha_qtd_tot").textContent = numFmt(haRes.horasConvertidas);
+      document.getElementById("ef_ha_med_tot").textContent = numFmt(haMed);
+      document.getElementById("ef_ha_prov_tot").textContent = brl(haProv);
 
+      // Outras Médias
       const subProv = val("ef_sub_mes") > 0 ? val("ef_sub_tot") / val("ef_sub_mes") : 0;
       const mulProv = val("ef_mul_mes") > 0 ? val("ef_mul_tot") / val("ef_mul_mes") : 0;
       const auxProv = val("ef_aux_mes") > 0 ? val("ef_aux_tot") / val("ef_aux_mes") : 0;
@@ -1411,7 +1625,12 @@
       document.getElementById("ef_avos_4").value = 12;
       document.getElementById("ef_dep").value = 2;
 
-      // Exemplo exato da planilha Comissionados
+      // Exemplo de Médias e Verbas Variáveis
+      document.getElementById("ef_tr").value = 4708.42;
+      document.getElementById("ef_he_soma_1").value = "10:30 + 15:45 + 20:15 + 13:30";
+      document.getElementById("ef_he_ch_1").value = 200;
+
+      // Exemplo Comissionados
       document.getElementById("cc_id").value = "114023";
       document.getElementById("cc_base_0").value = 5290.95;
       document.getElementById("cc_avos_0").value = 12;
@@ -1424,6 +1643,12 @@
     function limparTudo() {
       document.querySelectorAll('input[type="number"]').forEach(inp => inp.value = 0);
       document.querySelectorAll('input[type="text"], input[type="date"]').forEach(inp => inp.value = "");
+      EVENTOS_HE.forEach((item, i) => {
+        document.getElementById(`ef_he_ch_${i}`).value = item.chPadrao;
+      });
+      EVENTOS_NOTURNO.forEach((item, i) => {
+        document.getElementById(`ef_not_ch_${i}`).value = item.chPadrao;
+      });
       calcEfetivos();
       calcComissionados();
     }
