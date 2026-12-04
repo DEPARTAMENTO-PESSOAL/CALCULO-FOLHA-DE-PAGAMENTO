@@ -327,6 +327,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .table-scroll {
@@ -505,10 +506,64 @@
       margin-top: 10px;
     }
 
+    /* Tabela de consulta (visualização apenas) */
+    .consulta-toolbar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .consulta-toolbar { grid-template-columns: 1fr; }
+    }
+
+    .consulta-scroll {
+      max-height: 390px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+    }
+
+    .consulta-table th {
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 1;
+    }
+
+    .tag-consulta {
+      display: inline-block;
+      background: var(--primaria-suave);
+      color: var(--primaria);
+      border: 1px solid var(--primaria-borda);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .legenda-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--fundo);
+      border: 1px solid var(--borda);
+      font-size: 0.74rem;
+      color: var(--subtexto);
+    }
+
+    .legenda-box strong {
+      color: var(--texto);
+    }
+
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
-      .tabs, .controles-topo, .btn-add-parcela { display: none !important; }
+      .tabs, .controles-topo, .btn-add-parcela, .consulta-toolbar { display: none !important; }
       .card, .kpi-card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+      .consulta-scroll { max-height: none; overflow: visible; }
     }
   </style>
 </head>
@@ -913,6 +968,52 @@
               </tbody>
             </table>
           </div>
+
+          <!-- TABELA DE CONSULTA (APENAS VISUALIZAÇÃO) -->
+          <div class="card">
+            <h2>
+              <span>Relação de Eventos para o 13° Salário</span>
+              <span class="tag-consulta">Somente Consulta</span>
+            </h2>
+            <p class="nota" style="margin-top: 0; margin-bottom: 12px;">
+              Tabela de referência para consulta de ID, tipo e fórmula de cálculo. Não altera os valores do simulador.
+            </p>
+
+            <div class="consulta-toolbar">
+              <input
+                type="text"
+                id="filtro_evento_texto"
+                placeholder="Buscar por ID, nome ou fórmula..."
+                oninput="filtrarEventosConsulta()"
+              />
+              <select id="filtro_evento_tipo" onchange="filtrarEventosConsulta()">
+                <option value="">Todos os tipos de cálculo</option>
+              </select>
+              <span class="soma-meta ativo" id="contador_eventos_consulta" style="margin-top: 0; white-space: nowrap;">131 eventos</span>
+            </div>
+
+            <div class="consulta-scroll">
+              <table class="consulta-table">
+                <thead>
+                  <tr>
+                    <th style="width: 68px;">ID</th>
+                    <th>Nome</th>
+                    <th>Tipo de Cálculo</th>
+                    <th>Fórmula de Cálculo</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela_eventos_consulta_body"></tbody>
+              </table>
+            </div>
+
+            <div class="legenda-box">
+              <strong>Legenda:</strong>
+              <strong>V.I.</strong> = Valor integral referente a 30 ou 31 dias do mês (sem contar afastamentos; mês cheio) ·
+              <strong>QUANT.AVOS</strong> = Quantidade de avos de 13° apurado no ano ·
+              <strong>Q. HORAS</strong> = Quantidade de horas extras apuradas no ano ·
+              <strong>AVO</strong> = Mês em que o servidor trabalhou mais de 15 dias (considerado por evento).
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1233,6 +1334,141 @@
       "OUTRO EVENTO 5"
     ];
 
+    // Relação completa extraída de RELAÇÃO DE EVENTOS PARA O 13° SALÁRIO.xlsx (apenas consulta)
+    const RELACAO_EVENTOS_13 = [
+      { id: "612", nome: "1° PARCELA 13° SALÁRIO", tipo: "NÃO UTILIZADO", formula: "NÃO UTILIZADO" },
+      { id: "1874", nome: "13° SALÁRIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT.AVOS" },
+      { id: "1143", nome: "13º - MEDIA HS EXTRAS 100%", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1060", nome: "13º AD. INSALUBRIDADE", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "164", nome: "13º SALÁRIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1135", nome: "13O. SALÁRIO DOENÇA - MÉDIA", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1956", nome: "ABONO PERMANÊNCIA - 13º", tipo: "PAGA O VALOR QUE ESTA SENDO DESCONTADO NO SERRAPREV", formula: "REPETIR O VALOR APURADO DO SERRAPREV" },
+      { id: "1763", nome: "AD INSAL 40% - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1911", nome: "AD RESP. AGENTE DE CONTRATAÇÃO/ PREGOEIRO/PRESI 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1866", nome: "AD RESP.TEC GER ESP SERV ACOLH. - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1740", nome: "AD RESPONS MEMBRO LICITAÇÃO - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1905", nome: "AD RESPONS MEMBRO SINDICANCIA 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1863", nome: "AD SINALIZAÇÃO VIARIA - RTSV - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1766", nome: "AD. DE INSALUBRIDADE 20% - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1878", nome: "AD. DE RESP. LIC. PROCURADOR 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2005", nome: "AD. INSALUBRIDADE 30% - JUD - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1769", nome: "AD. INSALUBRIDADE 40% - JUD - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1871", nome: "AD. RESP. TEC. COMPRAS - ARTC-SUAS - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1887", nome: "AD. RESP. TEC. DE CONTROLE INTERNO - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2015", nome: "AD. RESP. TEC. LEI N° 6.237/2023 - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1908", nome: "AD. RESP. TEC. MOTORISTA MELOSA - RTMM 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1823", nome: "AD. RESP. TEC. MOTORISTA MUNCK - RTM - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1836", nome: "AD. RESP. TEC. MOTORISTA PRANCHA - RTMP - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1833", nome: "AD. RESP. TEC. OPERACIONAL II - RTO II - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1826", nome: "AD. RESP. TEC. TOPOGRAFIA - RTT - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1829", nome: "AD. RESP. TEC. USINA CBUQ - RTU - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1942", nome: "AD. RESPONS-PRESIDENTE COMIRF 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1750", nome: "AD. RESPONSABILIDADE MEMBRO COMIRF - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1704", nome: "AD.TEMPO SERVICO - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1772", nome: "ADIC. INSALUBRIDADE 30% PLANTÕES - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1781", nome: "ADICIONAL CLASSE MULTISERIADA - 13º", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1794", nome: "ADICIONAL CLASSE MULTISERIADA - 13º", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1759", nome: "ADICIONAL DE INSALUBRIDADE 30% - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1892", nome: "ADICIONAL DE PROD. FISCAL - COORD/CHEFE - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1729", nome: "ADICIONAL DE PRODUTIVIDADE FISCAL - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1701", nome: "ADICIONAL DE RESPONSABILIDADE APLIC - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1743", nome: "ADICIONAL DE TRANSLADO - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1881", nome: "ADICIONAL GESTORA SINDICANCIA - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1948", nome: "ADICIONAL NOTURNO (TOTAL DA REMUNERAÇÃO) 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1958", nome: "ADICIONAL NOTURNO - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1963", nome: "AFASTADO AUX.DOENCA - MÉDIA 82% - 13º", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1814", nome: "AFASTADO AUX.DOENCA - MÉDIA 82% - 13º", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1705", nome: "ASSIST. FINANC. COMPLEM. UNIÃO/ENFERMAGEM - 13º", tipo: "VALOR FIXO", formula: "SERA IMPORTADO O VALOR CORRESPONDENTE DE CADA SERVIDOR NA FP069" },
+      { id: "1674", nome: "ATS DIFERENÇA DE VENCIMENTO - 13º SALARIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2101", nome: "AUXILIO PECUNIÁRIO COMISSÃO 13° SALARIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1789", nome: "AUXILIO PECUNIARIO COMTISEG - LEI 5938/2023- 13°", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1806", nome: "AUXÍLIO PECUNIÁRIO LEI 3149/09 - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1988", nome: "AUXILIO PECUNIARIO LEI 3340/2010 - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1992", nome: "AUXILIO PECUNIARIO LEI 3340/2010 - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1695", nome: "COMISSAO CARGO- LEI 2099/2003 - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1394", nome: "COMISSAO CARGO- LEI 2099/2003- 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1155", nome: "COMPLEMENTO 13O.SALARIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1970", nome: "COMPLEMENTO CONSTITUCIONAL - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1675", nome: "COMPLEMENTO CONSTITUCIONAL SALARIAL CARGO - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2037", nome: "COMPLEMENTO DE ENFERMAGEM 13° SALÁRIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1952", nome: "COMPLEMENTO SALARIAL-13° SALARIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1803", nome: "DIF. DE HORAS AULAS EXCEDENTES - 13", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS EXCEDENTES IGUAL DA MENSAL" },
+      { id: "1075", nome: "DIF.13º SALARIO.", tipo: "VALOR FIXO", formula: "USADO PARA PAGAMENTO APURADO APÓS O FECHAMENTO DO 13°" },
+      { id: "2103", nome: "DIFERANÇA VENCIMENTO 13° SALÁRIO", tipo: "VALOR FIXO", formula: "USADO PARA PAGAMENTO APURADO APÓS O FECHAMENTO DO 13°" },
+      { id: "479", nome: "DIFERENÇA 13º SALÁRIO", tipo: "VALOR FIXO", formula: "USADO PARA PAGAMENTO APURADO APÓS O FECHAMENTO DO 13°" },
+      { id: "1698", nome: "DIFERENCA CARGO EM COMISSAO - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1136", nome: "DIFERENÇA DE 13º SALÁRIO", tipo: "VALOR FIXO", formula: "USADO PARA PAGAMENTO APURADO APÓS O FECHAMENTO DO 13°" },
+      { id: "1778", nome: "DIFERENÇA DE ELEVAÇÃO DE NÍVEL - 13", tipo: "INATIVAR", formula: "NÃO PAGA ESSA DIFERENÇA" },
+      { id: "1998", nome: "DIFERENÇA DE HORA EXTRA 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1791", nome: "DIFERENÇA DE VENCIMENTO 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1962", nome: "FECHAMENTO 13 LIQUIDO", tipo: "NÃO SERÁ UTILIZADO – MANTER", formula: "FOI UTILIZADO PARA PAGAR O LIQUIDO DO 13° 2025 ANTECIPADO EM NOVEMBRO" },
+      { id: "1124", nome: "FER 13º AD MEBRO-SINDICANCIA", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1053", nome: "FER 13º AD RESP COM PERM SINDICANCIA", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1711", nome: "FG VI - COORD. SEMEC - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1817", nome: "FG VI - RESP. TECNICA OPERACIONAL - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1839", nome: "FG-DECH- DIR. ENFERM. COMP. HOSPITALAR - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1884", nome: "FG-DIR CLIN. COMP. HOSP - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1917", nome: "FG-FCAT II-AD.DE RESP.DE AUX. TECNICO 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1914", nome: "FG-FCT- RESP. COORD.TECNICA ESPORTE 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1921", nome: "FG-FCT- RESP. COORD.TECNICA SAD 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1875", nome: "FG-FCT- RESP. COORD.TECNICA SMS 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1945", nome: "FG-FCT- RESP. DE COORD.TECNICA SEPLAN 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1939", nome: "FG-RCTA-RESP. COORD.TEC ADM-ESPORTE 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1845", nome: "FG-RMEE-RESP. MANUT. ESPACOS-ESPORTIVOS - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1851", nome: "FG-RT-RESP.TEC. DA VIG.EPIDEMIOLOGICA - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1848", nome: "FG-RT-RESP.TEC.DA ATENCAO BASICA - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1854", nome: "FG-RTA-RESP.TEC. DE APOIO - PROCURADORIA - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1924", nome: "FG-RTC-RESP.TEC. DE CONTABILIDADE 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1800", nome: "FG-RTEA-RESP.TEC.ENG. E AGR. - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1927", nome: "FG-RTEO-RESPONS.TEC.DE EXEC. ORC. 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1898", nome: "FG-RTG-RESP.TEC. DE GESTAO - PROCURADORIA 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1857", nome: "FG-RTG-RESP.TECNICA DE GESTAO - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1930", nome: "FG-RTL- RESP. TEC. DE ASSES. LEG. - GAB. 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1936", nome: "GRAT TEC N SUPERIOR-FG-IV 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2251", nome: "GRAT. ENC. CONCURSO PUB E PROC SELETIVO - 13º", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1690", nome: "GRAT. SERV. AUXILIARES-FG-II - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1860", nome: "GRAT. SUP. DE AREA ACE - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1747", nome: "GRAT.NIVEL MEDIO-FG-III - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1820", nome: "GRAT.SERV. ELEMENTARES-FG-I - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2010", nome: "GRAT.TEC.N.SUPERIOR-FG-IV - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2070", nome: "GRATIFICAÇÃO DE CLASSE B - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2071", nome: "GRATIFICAÇÃO DE CLASSE C - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2072", nome: "GRATIFICAÇÃO DE CLASSE D - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2073", nome: "GRATIFICAÇÃO DE CLASSE E - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2074", nome: "GRATIFICAÇÃO DE CLASSE F - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2075", nome: "GRATIFICAÇÃO DE CLASSE G - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2076", nome: "GRATIFICAÇÃO DE CLASSE H - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1933", nome: "GRATIFICACAO DE FUNDOS - FG V 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2077", nome: "GRATIFICAÇÃO NÍVEL II (GRADUAÇÃO) - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2078", nome: "GRATIFICAÇÃO NÍVEL III (ESPECIALIZAÇÃO) - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "2079", nome: "GRATIFICAÇÃO NÍVEL IV (MESTRADO) - 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1708", nome: "HONORARIOS ADVOCATICIOS - 13º", tipo: "NÃO PAGA", formula: "NÃO PAGA NO 13°" },
+      { id: "1755", nome: "HORAS AULAS EXCEDENTES - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS EXCEDENTES", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS EXCEDENTES IGUAL DA MENSAL" },
+      { id: "1726", nome: "HORAS AULAS EXCEDENTES EFETIVOS - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS EXCEDENTES", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS EXCEDENTES IGUAL DA MENSAL" },
+      { id: "1895", nome: "HORAS AULAS EXCEDENTES INDÍGENAS - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS EXCEDENTES", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS EXCEDENTES IGUAL DA MENSAL" },
+      { id: "1954", nome: "HORAS EX. 100% (TOTAL DA REMUNERAÇÃO.) 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1951", nome: "HORAS EXTRAS 50% (TOTAL DA REMUNERAÇÃO) 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1976", nome: "INSALUBRIDDADE 30% JUD-13° SALÁRIO", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1396", nome: "LICENÇA MATERNIDADE 13° SALARIO INSS", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1732", nome: "MÉDIA ADICIONAL NOTURNO PLANTAO - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1788", nome: "MEDIA DE COTAS PROD.FISCAL- 13 SALARIO", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE COTAS", formula: "Q. COTAS / 12 = X HORAS - REALIZAR O CÁLCULO IGUAL DA MENSAL MULTIPLICANDO PELO VALOR DAS COTAS" },
+      { id: "1107", nome: "MEDIA FECHAMENTO 13O. SALARIO", tipo: "NÃO SERÁ UTILIZADO – MANTER", formula: "FOI UTILIZADO PARA PAGAR A MÉDIA DO 13° 2025 APURADO APÓS FECHAMENTO" },
+      { id: "1676", nome: "MÉDIA HORA EXTRA 100% - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1680", nome: "MÉDIA HORA EXTRA 50% - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE HORAS", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE HORAS IGUAL DA MENSAL" },
+      { id: "1403", nome: "PERICULOSIDADE 13°", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1775", nome: "PERICULOSIDADE 30% - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1683", nome: "PLANTÃO 12 HORAS MÉDIA 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE PLANTÃO", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE PLANTÕES IGUAL DA MENSAL" },
+      { id: "1687", nome: "PLANTÃO 24 HORAS MÉDIA 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE PLANTÃO", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE PLANTÕES IGUAL DA MENSAL" },
+      { id: "1723", nome: "PLANTÕES - 13", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE PLANTÃO", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE PLANTÕES IGUAL DA MENSAL" },
+      { id: "1717", nome: "PLANTOES - SAB. DOM. E FERIADOS - 13", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE PLANTÃO", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE PLANTÕES IGUAL DA MENSAL" },
+      { id: "1720", nome: "PLANTOES - SEGUNDA A SEXTA - 13º", tipo: "CÁLCULO MÉDIA DA QUANTIDADE DE PLANTÃO", formula: "Q. HORAS / 12 = X HORAS REALIZAR O CÁLCULO DE PLANTÕES IGUAL DA MENSAL" },
+      { id: "1797", nome: "SUBSTITUIÇÃO - 13", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1714", nome: "SUBSTITUIÇÃO PROFESSOR -13º", tipo: "MÉDIA DO VALOR ACUMULADO NO ANO", formula: "SOMA TOTAL /12" },
+      { id: "1734", nome: "VANTAGEM PESSOAL - ESTABILIDADE FINANCEIRA - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1673", nome: "VANTAGEM PESSOAL - ESTABILIDADE FINANCEIRA 13º", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" },
+      { id: "1810", nome: "VANTAGEM PESSOAL - ESTABILIDADE FINANCEIRA LE - 13", tipo: "CÁLCULO POR AVOS", formula: "V.I. / 12 X QUANT. AVOS" }
+    ];
+
     function brl(v) {
       if (!isFinite(v) || Math.abs(v) < 0.00001) v = 0;
       return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -1246,6 +1482,61 @@
     function val(id) {
       const el = document.getElementById(id);
       return el ? (parseFloat(el.value) || 0) : 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function montarTabelaConsulta() {
+      const selectTipo = document.getElementById("filtro_evento_tipo");
+      const tiposUnicos = [...new Set(RELACAO_EVENTOS_13.map(e => e.tipo).filter(Boolean))].sort();
+      tiposUnicos.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        selectTipo.appendChild(opt);
+      });
+      filtrarEventosConsulta();
+    }
+
+    function filtrarEventosConsulta() {
+      const termo = (document.getElementById("filtro_evento_texto").value || "").trim().toLowerCase();
+      const tipoSel = document.getElementById("filtro_evento_tipo").value || "";
+      const tbody = document.getElementById("tabela_eventos_consulta_body");
+      const contador = document.getElementById("contador_eventos_consulta");
+
+      const filtrados = RELACAO_EVENTOS_13.filter(ev => {
+        const matchTipo = !tipoSel || ev.tipo === tipoSel;
+        if (!matchTipo) return false;
+        if (!termo) return true;
+        return (
+          ev.id.toLowerCase().includes(termo) ||
+          ev.nome.toLowerCase().includes(termo) ||
+          ev.tipo.toLowerCase().includes(termo) ||
+          ev.formula.toLowerCase().includes(termo)
+        );
+      });
+
+      contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? "evento" : "eventos"}`;
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="center" style="padding: 16px; color: var(--subtexto);">Nenhum evento encontrado para o filtro aplicado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(ev => `
+        <tr>
+          <td><span class="calc-val">${escapeHtml(ev.id)}</span></td>
+          <td><strong>${escapeHtml(ev.nome)}</strong></td>
+          <td>${escapeHtml(ev.tipo)}</td>
+          <td>${escapeHtml(ev.formula)}</td>
+        </tr>
+      `).join("");
     }
 
     /**
@@ -1760,7 +2051,10 @@
 
     function limparTudo() {
       document.querySelectorAll('input[type="number"]').forEach(inp => inp.value = 0);
-      document.querySelectorAll('input[type="text"], input[type="date"]').forEach(inp => inp.value = "");
+      document.querySelectorAll('input[type="text"], input[type="date"]').forEach(inp => {
+        if (inp.id === "filtro_evento_texto") return;
+        inp.value = "";
+      });
       EVENTOS_HE.forEach((item, i) => {
         document.getElementById(`ef_he_ch_${i}`).value = item.chPadrao;
       });
@@ -1772,6 +2066,7 @@
     }
 
     montarTabelas();
+    montarTabelaConsulta();
     calcEfetivos();
     calcComissionados();
   </script>
